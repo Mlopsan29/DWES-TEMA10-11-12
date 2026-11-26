@@ -1,0 +1,34 @@
+services:
+  # Servicio 1: Servidor Web Apache + PHP
+  web:
+    build: .
+    container_name: daw_php_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+
+  # Servicio 2: Base de datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: daw_mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Servicio 3: phpMyAdmin (opcional, para gestionar la BD desde el navegador)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: daw_phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      - db
